@@ -6,7 +6,8 @@ on:
       - main
 
 permissions:
-  contents: read   # packages: write not required if using PAT, but harmless if kept
+  contents: read
+  packages: write
 
 jobs:
   publish:
@@ -20,15 +21,14 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.actor }}/game
+          images: ghcr.io/${{ github.repository_owner }}/game
           tags: type=sha
 
       - name: Login to GHCR
-      # 🔴 changed to use GHCR_PAT instead of GITHUB_TOKEN
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}
+          username: ${{ github.repository_owner }}
           password: ${{ secrets.GHCR_PAT }}
 
       - name: Build and push container
@@ -37,3 +37,4 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
